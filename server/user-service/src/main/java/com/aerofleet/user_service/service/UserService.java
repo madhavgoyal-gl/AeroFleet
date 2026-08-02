@@ -17,4 +17,5 @@ public interface UserService {
 
     void deleteProfile(Long authUserId);
 
+    UserProfileResponse getProfileByEmail(String email);
 }

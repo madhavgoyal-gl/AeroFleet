@@ -6,6 +6,7 @@ import com.aerofleet.user_service.dto.response.UserProfileResponse;
 import com.aerofleet.user_service.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -44,5 +45,13 @@ public class UserController {
         userService.deleteProfile(authUserId);
 
         return "User Profile Deleted Successfully";
+    }
+
+    @GetMapping("/me")
+    public UserProfileResponse getMyProfile(Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return userService.getProfileByEmail(email);
     }
 }

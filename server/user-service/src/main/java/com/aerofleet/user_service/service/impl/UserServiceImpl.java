@@ -98,4 +98,12 @@ public class UserServiceImpl implements UserService {
                 .postalCode(profile.getPostalCode())
                 .build();
     }
+
+    public UserProfileResponse getProfileByEmail(String email) {
+
+        UserProfile profile = repository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
+
+        return mapToResponse(profile);
+    }
 }
