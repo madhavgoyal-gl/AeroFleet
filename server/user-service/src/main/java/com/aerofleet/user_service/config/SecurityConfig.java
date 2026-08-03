@@ -28,8 +28,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/users").permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest()
+                        .permitAll()
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,
