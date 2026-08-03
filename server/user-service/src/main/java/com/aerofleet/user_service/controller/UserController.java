@@ -2,6 +2,7 @@ package com.aerofleet.user_service.controller;
 
 import com.aerofleet.user_service.dto.request.CreateUserProfileRequest;
 import com.aerofleet.user_service.dto.request.UpdateUserProfileRequest;
+import com.aerofleet.user_service.dto.response.ApiResponse;
 import com.aerofleet.user_service.dto.response.UserProfileResponse;
 import com.aerofleet.user_service.service.UserService;
 import jakarta.validation.Valid;
@@ -17,41 +18,57 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public UserProfileResponse createProfile(
+    public ApiResponse<UserProfileResponse> createProfile(
             @Valid @RequestBody CreateUserProfileRequest request) {
 
-        return userService.createProfile(request);
+        return ApiResponse.success(
+                "User Profile created successfully",
+                userService.createProfile(request)
+        );
     }
 
     @GetMapping("/{authUserId}")
-    public UserProfileResponse getProfile(
+    public ApiResponse<UserProfileResponse> getProfile(
             @PathVariable Long authUserId) {
 
-        return userService.getProfile(authUserId);
+        return ApiResponse.success(
+                "User Profile fetched successfully",
+                userService.getProfile(authUserId)
+        );
     }
 
     @PutMapping("/{authUserId}")
-    public UserProfileResponse updateProfile(
+    public ApiResponse<UserProfileResponse> updateProfile(
             @PathVariable Long authUserId,
             @Valid @RequestBody UpdateUserProfileRequest request) {
 
-        return userService.updateProfile(authUserId, request);
+        return ApiResponse.success(
+                "User Profile updated successfully",
+                userService.updateProfile(authUserId, request)
+        );
     }
 
     @DeleteMapping("/{authUserId}")
-    public String deleteProfile(
+    public ApiResponse<String> deleteProfile(
             @PathVariable Long authUserId) {
 
         userService.deleteProfile(authUserId);
 
-        return "User Profile Deleted Successfully";
+        return ApiResponse.success(
+                "User Profile deleted successfully",
+                null
+        );
     }
 
     @GetMapping("/me")
-    public UserProfileResponse getMyProfile(Authentication authentication) {
+    public ApiResponse<UserProfileResponse> getMyProfile(
+            Authentication authentication) {
 
         String email = authentication.getName();
 
-        return userService.getProfileByEmail(email);
+        return ApiResponse.success(
+                "User Profile fetched successfully",
+                userService.getProfileByEmail(email)
+        );
     }
 }

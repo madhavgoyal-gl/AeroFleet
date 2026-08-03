@@ -2,6 +2,7 @@ package com.aerofleet.authentication.controller;
 
 import com.aerofleet.authentication.dto.request.LoginRequest;
 import com.aerofleet.authentication.dto.request.RegisterRequest;
+import com.aerofleet.authentication.dto.response.ApiResponse;
 import com.aerofleet.authentication.dto.response.AuthResponse;
 import com.aerofleet.authentication.dto.response.ProfileResponse;
 import com.aerofleet.authentication.service.AuthenticationService;
@@ -22,30 +23,38 @@ public class AuthenticationController {
      * Register User
      */
     @PostMapping("/register")
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+    public ApiResponse<AuthResponse> register(
+            @Valid @RequestBody RegisterRequest request) {
 
-        return authenticationService.register(request);
-
+        return ApiResponse.success(
+                "User registered successfully",
+                authenticationService.register(request)
+        );
     }
 
     /**
      * Login User
      */
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+    public ApiResponse<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request) {
 
-        return authenticationService.login(request);
-
+        return ApiResponse.success(
+                "Login successful",
+                authenticationService.login(request)
+        );
     }
 
     /**
      * Logged-in User Profile
      */
     @GetMapping("/profile")
-    public ProfileResponse getProfile(Authentication authentication) {
+    public ApiResponse<ProfileResponse> getProfile(Authentication authentication) {
 
-        return authenticationService.getProfile(authentication.getName());
-
+        return ApiResponse.success(
+                "Profile fetched successfully",
+                authenticationService.getProfile(authentication.getName())
+        );
     }
 
 }
