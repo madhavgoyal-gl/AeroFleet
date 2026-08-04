@@ -1,4 +1,4 @@
-package com.aerofleet.user_service.config;
+package com.aerofleet.user_service.security;
 
 import com.aerofleet.user_service.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +28,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest()
-                        .permitAll()
+                        .requestMatchers("/users").permitAll()   // Create profile
+                        .anyRequest().authenticated()
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,
