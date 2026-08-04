@@ -3,6 +3,7 @@ package com.aerofleet.delivery.service.impl;
 import com.aerofleet.delivery.client.DroneServiceClient;
 import com.aerofleet.delivery.client.UserServiceClient;
 import com.aerofleet.delivery.client.WarehouseServiceClient;
+import com.aerofleet.delivery.dto.DeliveryEvent;
 import com.aerofleet.delivery.dto.request.AssignDroneRequest;
 import com.aerofleet.delivery.dto.request.CreateDeliveryRequest;
 import com.aerofleet.delivery.dto.request.UpdateDeliveryRequest;
@@ -12,6 +13,7 @@ import com.aerofleet.delivery.entity.Delivery;
 import com.aerofleet.delivery.entity.DeliveryStatus;
 import com.aerofleet.delivery.exception.BadRequestException;
 import com.aerofleet.delivery.exception.ResourceNotFoundException;
+import com.aerofleet.delivery.publisher.DeliveryEventPublisher;
 import com.aerofleet.delivery.repository.DeliveryRepository;
 import com.aerofleet.delivery.service.DeliveryService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,8 @@ public class DeliveryServiceImpl implements DeliveryService {
     private final WarehouseServiceClient warehouseServiceClient;
 
     private final DroneServiceClient droneServiceClient;
+
+    private final DeliveryEventPublisher deliveryEventPublisher;
 
     @Override
     public DeliveryResponse createDelivery(CreateDeliveryRequest request) {
@@ -77,6 +81,10 @@ public class DeliveryServiceImpl implements DeliveryService {
                 .build();
 
         delivery = deliveryRepository.save(delivery);
+
+        deliveryEventPublisher.publish(
+                buildDeliveryEvent("DELIVERY_CREATED", delivery)
+        );
 
         return mapToResponse(delivery);
     }
@@ -157,6 +165,10 @@ public class DeliveryServiceImpl implements DeliveryService {
 
         delivery = deliveryRepository.save(delivery);
 
+        deliveryEventPublisher.publish(
+                buildDeliveryEvent("DRONE_ASSIGNED", delivery)
+        );
+
         return mapToResponse(delivery);
     }
 
@@ -222,6 +234,13 @@ public class DeliveryServiceImpl implements DeliveryService {
 
         delivery = deliveryRepository.save(delivery);
 
+        if (newStatus == DeliveryStatus.DELIVERED) {
+
+            deliveryEventPublisher.publish(
+                    buildDeliveryEvent("DELIVERY_COMPLETED", delivery)
+            );
+        }
+
         return mapToResponse(delivery);
     }
 
@@ -286,5 +305,32 @@ public class DeliveryServiceImpl implements DeliveryService {
         }
 
         deliveryRepository.delete(delivery);
+    }
+
+    private UserResponse getCustomer(Long customerId) {
+
+        ApiResponse<UserResponse> response =
+                userServiceClient.getUserById(customerId);
+
+        return response.getData();
+    }
+
+    private DeliveryEvent buildDeliveryEvent(
+            String eventType,
+            Delivery delivery) {
+
+        UserResponse user = getCustomer(delivery.getCustomerId());
+
+        return DeliveryEvent.builder()
+                .eventType(eventType)
+                .deliveryId(delivery.getId())
+                .deliveryCode(delivery.getDeliveryCode())
+                .customerId(user.getId())
+                .customerName(user.getFirstName() + " " + user.getLastName())
+                .customerEmail(user.getEmail())
+                .droneId(delivery.getDroneId())
+                .status(delivery.getDeliveryStatus().name())
+                .eventTime(LocalDateTime.now())
+                .build();
     }
 }
