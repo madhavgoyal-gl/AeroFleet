@@ -40,7 +40,7 @@ public class UserAuth {
 
 
     @ManyToOne
-    @JoinColumn(name = "role_id")
+    @JoinColumn(name = "role", nullable = false)
     private Role role;
 
 }

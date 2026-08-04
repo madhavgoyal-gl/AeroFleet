@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class PackageController {
 
     private final PackageService packageService;
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping
     public ResponseEntity<ApiResponse<PackageResponse>> createPackage(
             @Valid @RequestBody CreatePackageRequest request) {
@@ -34,6 +36,7 @@ public class PackageController {
                 ));
     }
 
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     @PatchMapping("/{id}/verify")
     public ResponseEntity<ApiResponse<PackageResponse>> verifyPackage(
             @PathVariable Long id,

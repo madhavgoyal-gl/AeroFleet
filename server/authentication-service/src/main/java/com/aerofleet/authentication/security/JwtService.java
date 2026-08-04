@@ -31,6 +31,13 @@ public class JwtService {
     public String generateToken(Map<String, Object> extraClaims,
                                 UserAuth userAuth) {
 
+        extraClaims.put("userId", userAuth.getId());
+
+        extraClaims.put(
+                "role",
+                userAuth.getRole().getRoleName()
+        );
+
         return Jwts.builder()
                 .claims(extraClaims)
                 .subject(userAuth.getEmail())
@@ -39,7 +46,6 @@ public class JwtService {
                 .signWith(getSigningKey())
                 .compact();
     }
-
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }

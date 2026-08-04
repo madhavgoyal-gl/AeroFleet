@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class DroneController {
 
     private final DroneService droneService;
 
+    @PreAuthorize("hasRole('ROLE_DRONE_OPERATOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<DroneResponse>> createDrone(
             @Valid @RequestBody CreateDroneRequest request) {
