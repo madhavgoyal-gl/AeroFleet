@@ -31,7 +31,7 @@ public class UserProfile {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(length = 15)
+    @Column(length = 15, unique = true)
     private String phone;
 
     private String address;

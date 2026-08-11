@@ -25,6 +25,10 @@ public class UserServiceImpl implements UserService {
             throw new DuplicateResourceException("User Profile Already Exists");
         }
 
+        if (repository.existsByPhone(request.getPhone())) {
+            throw new DuplicateResourceException("Phone number already exists");
+        }
+
         UserProfile profile = UserProfile.builder()
                 .authUserId(request.getAuthUserId())
                 .firstName(request.getFirstName())

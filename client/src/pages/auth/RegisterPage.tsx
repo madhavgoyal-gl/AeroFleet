@@ -91,7 +91,12 @@ export default function RegisterPage() {
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         'Registration failed. Please check your details and try again.';
-      setSubmitError(message);
+      
+      if (message.toLowerCase().includes('phone number already exists')) {
+        toastStore.show(message, 'error');
+      } else {
+        setSubmitError(message);
+      }
     } finally {
       setLoading(false);
     }

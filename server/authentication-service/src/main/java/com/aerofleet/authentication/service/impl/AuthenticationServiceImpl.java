@@ -65,7 +65,15 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                         .postalCode(request.getPostalCode())
                         .build();
 
-        userServiceClient.createProfile(profile);
+        try {
+            userServiceClient.createProfile(profile);
+        } catch (feign.FeignException.Conflict e) {
+            userRepository.delete(user);
+            throw new DuplicateResourceException("Phone number already exists");
+        } catch (Exception e) {
+            userRepository.delete(user);
+            throw e;
+        }
 
         String token = jwtService.generateToken(user);
 
