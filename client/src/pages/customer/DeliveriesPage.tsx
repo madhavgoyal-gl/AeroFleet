@@ -14,6 +14,8 @@ import { formatDate } from '../../utils/format';
 import { toastStore } from '../../store/toastStore';
 import type { DeliveryResponse } from '../../types/delivery';
 
+import { authStore } from '../../store/authStore';
+
 export default function DeliveriesPage() {
   const [rows, setRows] = useState<DeliveryResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,9 +24,12 @@ export default function DeliveriesPage() {
   const [cancelling, setCancelling] = useState(false);
 
   const load = () => {
+    const user = authStore.getSnapshot().user;
+    if (!user) return;
+    
     setLoading(true);
     deliveryService
-      .getAll()
+      .getByCustomer(user.authUserId)
       .then(setRows)
       .catch(() => setRows([]))
       .finally(() => setLoading(false));

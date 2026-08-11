@@ -41,14 +41,19 @@ function DeliveryTimeline({ status }: { status: DeliveryStatus }) {
   );
 }
 
+import { authStore } from '../../store/authStore';
+
 export default function CustomerDashboard() {
   const [deliveries, setDeliveries] = useState<DeliveryResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = () => {
+    const user = authStore.getSnapshot().user;
+    if (!user) return;
+    
     setLoading(true);
     deliveryService
-      .getAll()
+      .getByCustomer(user.authUserId)
       .then(setDeliveries)
       .catch(() => setDeliveries([]))
       .finally(() => setLoading(false));

@@ -16,6 +16,9 @@ export const deliveryService = {
   getAll: () =>
     apiClient.get<ApiResponse<DeliveryResponse[]>>('/deliveries').then((r) => r.data.data),
 
+  getByCustomer: (customerId: number) =>
+    apiClient.get<ApiResponse<DeliveryResponse[]>>(`/deliveries/customer/${customerId}`).then((r) => r.data.data),
+
   getById: (id: number) =>
     apiClient.get<ApiResponse<DeliveryResponse>>(`/deliveries/${id}`).then((r) => r.data.data),
 
